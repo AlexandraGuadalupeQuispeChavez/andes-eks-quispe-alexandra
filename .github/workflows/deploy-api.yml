@@ -28,12 +28,13 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      # 2 — Autenticación AWS con OIDC (sin llaves estáticas)
-      - name: Configure AWS credentials (OIDC)
+      # 2 — Autenticación AWS con credenciales temporales (AWS Academy)
+      - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v4
         with:
-          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
-          role-session-name: GitHubActions-${{ github.run_id }}
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-session-token: ${{ secrets.AWS_SESSION_TOKEN }}
           aws-region: ${{ env.AWS_REGION }}
 
       # 3 — Login al ECR
