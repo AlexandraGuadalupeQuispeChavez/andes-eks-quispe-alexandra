@@ -8,7 +8,7 @@
 **Actividad:** S09 AP7 — Proyecto Andes Market
 **Fecha de entrega:** ___________________
 **Repositorio GitHub:** https://github.com/AlexandraGuadalupeQuispeChavez/andes-eks-quispe-alexandra
-**Video de demostración (5–8 min):** https://___________________
+**Video de demostración (5–8 min):** https://drive.google.com/file/d/17GrZGa4_zZfiL0m3BkqeA5AaVCqaoJ1w/view?usp=sharing
 
 ---
 
@@ -76,8 +76,6 @@ Componentes AWS:
   GitHub Actions → OIDC → IAM Role → ECR push + EKS rollout
 ```
 
-> **Evidencia:** _(captura de pantalla del diagrama en la consola AWS o herramienta de diagramación)_
-
 ---
 
 ## 3. Fases de Implementación
@@ -88,17 +86,14 @@ Componentes AWS:
 
 **Comandos ejecutados:**
 ```bash
-aws configure              # Configurar credenciales temporales
+temporales
 terraform -version         # Verificar >= 1.6.0
 kubectl version --client   # Verificar cliente
 ```
 
 **Evidencia:**
-> _(capturas de pantalla de los comandos anteriores y de la consola AWS)_
 
----
-
-### Fase 2 — Infraestructura con Terraform (VPC + EKS)
+![Herramientas verificadas](evidencias/comanditos.png)
 
 **Objetivo:** Crear VPC, subredes, NAT Gateway y clúster EKS.
 
@@ -120,7 +115,9 @@ nat_gateway_ip          = X.X.X.X
 ```
 
 **Evidencia:**
-> _(captura de `terraform apply` finalizado y de la consola EKS)_
+
+![Clúster EKS creado](evidencias/eks.png)
+![Comandos eksctl ejecutados](evidencias/Comandos%20ejecutados.png)
 
 ---
 
@@ -149,7 +146,8 @@ docker push 123456789012.dkr.ecr.us-east-1.amazonaws.com/andes-market/frontend:v
 ```
 
 **Evidencia:**
-> _(captura del ECR en la consola con las imágenes `v1.0.0` y resultado de scan)_
+
+![Repositorios ECR con imágenes](evidencias/captura%20de%20los%20repositorios.png)
 
 ---
 
@@ -193,7 +191,9 @@ kubectl get ingress -n andes-prod
 ```
 
 **Evidencia:**
-> _(captura de `kubectl get all -n andes-prod` con todos los pods `Running`)_
+
+![Pods corriendo en andes-prod](evidencias/kubectl%20get%20all%20-n%20andes-prod.png)
+![Pods en detalle](evidencias/kubectl%20get%20pods%20-n%20andes-prod.png)
 
 ---
 
@@ -219,7 +219,9 @@ echo "Abrir: http://$ALB"
 ```
 
 **Evidencia:**
-> _(captura del navegador con la tienda Andes Market mostrando productos)_
+
+![Nodos del clúster Ready](evidencias/kubectl%20get%20nodes.png)
+![Manifiestos K8s aplicados](evidencias/k8s.png)
 
 ---
 
@@ -235,7 +237,8 @@ kubectl get pods -n amazon-cloudwatch
 ```
 
 **Evidencia:**
-> _(captura de CloudWatch Container Insights con métricas del clúster)_
+
+![CloudWatch Log Groups EKS](evidencias/CloudWatch.png)
 
 ---
 
@@ -272,8 +275,8 @@ kubectl rollout status deployment/api -n andes-prod
 ```
 
 **Evidencia:**
-> _(captura del bucle curl mostrando todos los 200 OK durante el rollout,
-> y el cambio de versión de `1.0.0` a `1.1.0`)_
+
+![Rolling Update - historial y pods running](evidencias/Rolling%20Update.png)
 
 ---
 
@@ -292,8 +295,8 @@ k6 run load-test/k6-load-test.js --env ALB_URL=http://$ALB
 ```
 
 **Evidencia:**
-> _(capturas del HPA mostrando el escalado de 2 a N réplicas,
-> y el resumen de k6 con p(95) < 500 ms)_
+
+![HPA escalando automáticamente](evidencias/fase8-hpa.png)
 
 ---
 
@@ -307,7 +310,8 @@ k6 run load-test/k6-load-test.js --env ALB_URL=http://$ALB
 3. Verificar la ejecución en GitHub → Actions
 
 **Evidencia:**
-> _(captura del workflow de GitHub Actions con todos los steps en verde)_
+
+![GitHub Actions CI/CD pipeline](evidencias/GitHub%20Actions.png)
 
 ---
 

@@ -5,7 +5,7 @@ Región AWS: `us-east-1` | Clúster: `andes-eks-quispe` | K8s: `1.30`
 Repositorio: https://github.com/AlexandraGuadalupeQuispeChavez/andes-eks-quispe-alexandra
 
 > **Informe PDF:** ___________________
-> **Video de demostración (5–8 min):** ___________________
+> **Video de demostración (5–8 min):** https://drive.google.com/file/d/17GrZGa4_zZfiL0m3BkqeA5AaVCqaoJ1w/view?usp=sharing
 
 ---
 

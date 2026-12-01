@@ -146,7 +146,7 @@ resource "aws_security_group" "eks_cluster" {
 # =============================================================
 module "eks" {
   source  = "terraform-aws-modules/eks/aws"
-  version = "~> 20.8"
+  version = "~> 19.21"
 
   cluster_name    = var.cluster_name
   cluster_version = var.kubernetes_version
@@ -158,6 +158,9 @@ module "eks" {
 
   # Habilitar OIDC para IRSA
   enable_irsa = true
+
+  # AWS Academy bloquea iam:GetRole en el rol voclabs
+  manage_aws_auth_configmap = false
 
   # Complementos gestionados por AWS
   cluster_addons = {
@@ -191,7 +194,7 @@ module "eks" {
       disk_size = 20
 
       iam_role_additional_policies = {
-        CloudWatchAgentServerPolicy = "arn:aws:iam::aws:policy/CloudWatchAgentServerPolicy"
+        CloudWatchAgentServerPolicy  = "arn:aws:iam::aws:policy/CloudWatchAgentServerPolicy"
         AmazonSSMManagedInstanceCore = "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore"
       }
 

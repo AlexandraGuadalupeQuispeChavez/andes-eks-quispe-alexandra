@@ -48,11 +48,6 @@ output "nat_gateway_ip" {
   value       = aws_eip.nat.public_ip
 }
 
-output "github_actions_role_arn" {
-  description = "ARN del rol IAM para GitHub Actions OIDC"
-  value       = aws_iam_role.github_actions.arn
-}
-
 output "lbc_role_arn" {
   description = "ARN del rol IAM para el AWS Load Balancer Controller"
   value       = aws_iam_role.lbc.arn
