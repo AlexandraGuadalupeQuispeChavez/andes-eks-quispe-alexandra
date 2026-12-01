@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Andes Market</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: #f0f4f8;
+      margin: 0;
+      color: #1a202c;
+    }
+
+    header {
+      background: linear-gradient(135deg, #2d3748, #4a5568);
+      color: white;
+      padding: 1.5rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    header h1 { margin: 0; font-size: 1.8rem; letter-spacing: 1px; }
+    #api-version { font-size: 0.8rem; opacity: 0.7; }
+
+    main { max-width: 900px; margin: 2rem auto; padding: 0 1rem; }
+
+    .card {
+      background: white;
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+
+    h2 { margin-top: 0; color: #2d3748; }
+
+    form { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+    form input, form textarea {
+      border: 1px solid #cbd5e0;
+      border-radius: 8px;
+      padding: 0.6rem 0.9rem;
+      font-size: 1rem;
+      width: 100%;
+    }
+    form textarea { grid-column: span 2; resize: vertical; height: 70px; }
+    form button {
+      grid-column: span 2;
+      background: #4299e1;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 0.75rem;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    form button:hover { background: #2b6cb0; }
+    form button:disabled { background: #90cdf4; cursor: not-allowed; }
+
+    #status-msg {
+      margin-top: 0.5rem;
+      font-size: 0.9rem;
+      min-height: 1.2em;
+    }
+    #status-msg.ok  { color: #276749; }
+    #status-msg.err { color: #c53030; }
+
+    table { width: 100%; border-collapse: collapse; }
+    thead tr { background: #edf2f7; }
+    th, td { padding: 0.75rem 1rem; text-align: left; border-bottom: 1px solid #e2e8f0; }
+    tbody tr:hover { background: #f7fafc; }
+    .price { color: #276749; font-weight: 600; }
+    .stock { color: #2b6cb0; }
+
+    #loading { text-align: center; color: #718096; padding: 2rem 0; }
+    #empty-msg { color: #718096; text-align: center; padding: 1.5rem 0; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🏔 Andes Market</h1>
+  <span id="api-version">API: —</span>
+</header>
+
+<main>
+  <!-- Formulario para crear producto -->
+  <div class="card">
+    <h2>Agregar Producto</h2>
+    <form id="product-form">
+      <input type="text"   id="f-name"  placeholder="Nombre del producto *" required />
+      <input type="number" id="f-price" placeholder="Precio *" step="0.01" min="0" required />
+      <input type="number" id="f-stock" placeholder="Stock" step="1" min="0" value="0" />
+      <textarea id="f-desc" placeholder="Descripción (opcional)"></textarea>
+      <button type="submit" id="submit-btn">Agregar Producto</button>
+    </form>
+    <p id="status-msg"></p>
+  </div>
+
+  <!-- Tabla de productos -->
+  <div class="card">
+    <h2>Catálogo de Productos</h2>
+    <p id="loading">Cargando productos…</p>
+    <p id="empty-msg" style="display:none">No hay productos aún. ¡Agrega el primero!</p>
+    <table id="products-table" style="display:none">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Nombre</th>
+          <th>Descripción</th>
+          <th>Precio</th>
+          <th>Stock</th>
+        </tr>
+      </thead>
+      <tbody id="products-body"></tbody>
+    </table>
+  </div>
+</main>
+
+<script>
+  const BASE = '';   // Nginx proxy pasa /api al servicio backend
+
+  async function fetchProducts() {
+    try {
+      const res  = await fetch(`${BASE}/api/products`);
+      const json = await res.json();
+
+      document.getElementById('api-version').textContent = `API: v${json.version}`;
+      document.getElementById('loading').style.display = 'none';
+
+      const rows = json.data || [];
+      if (rows.length === 0) {
+        document.getElementById('empty-msg').style.display = 'block';
+        return;
+      }
+
+      const tbody = document.getElementById('products-body');
+      tbody.innerHTML = rows.map(p => `
+        <tr>
+          <td>${p.id}</td>
+          <td><strong>${escHtml(p.name)}</strong></td>
+          <td>${escHtml(p.description || '—')}</td>
+          <td class="price">S/ ${parseFloat(p.price).toFixed(2)}</td>
+          <td class="stock">${p.stock}</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('products-table').style.display = 'table';
+    } catch (err) {
+      document.getElementById('loading').textContent = 'Error al cargar productos.';
+      console.error(err);
+    }
+  }
+
+  document.getElementById('product-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById('submit-btn');
+    const msg = document.getElementById('status-msg');
+    btn.disabled = true;
+    msg.className = '';
+    msg.textContent = 'Enviando…';
+
+    const body = {
+      name:        document.getElementById('f-name').value.trim(),
+      description: document.getElementById('f-desc').value.trim(),
+      price:       parseFloat(document.getElementById('f-price').value),
+      stock:       parseInt(document.getElementById('f-stock').value, 10),
+    };
+
+    try {
+      const res = await fetch(`${BASE}/api/products`, {
+        method:  'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body:    JSON.stringify(body),
+      });
+      const json = await res.json();
+
+      if (res.ok) {
+        msg.className = 'ok';
+        msg.textContent = `✔ Producto "${json.data.name}" creado (ID: ${json.data.id})`;
+        e.target.reset();
+        await fetchProducts();
+      } else {
+        msg.className = 'err';
+        msg.textContent = `✖ Error: ${json.error || res.statusText}`;
+      }
+    } catch (err) {
+      msg.className = 'err';
+      msg.textContent = `✖ Error de red: ${err.message}`;
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  function escHtml(str) {
+    return str.replace(/[&<>"']/g, m => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[m]));
+  }
+
+  fetchProducts();
+</script>
+</body>
+</html>

@@ -1,0 +1,101 @@
+name: Deploy API → ECR + EKS
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "apps/api/**"
+      - ".github/workflows/deploy-api.yml"
+
+env:
+  AWS_REGION:    us-east-1
+  CLUSTER_NAME:  andes-eks-quispe
+  ECR_REPO:      andes-market/api
+  # Versión semántica del tag: pasar como env o calculada desde git tag
+  IMAGE_TAG:     ${{ github.sha }}
+
+permissions:
+  id-token: write   # Necesario para OIDC
+  contents: read
+
+jobs:
+  build-and-deploy:
+    name: Build, Push & Rollout
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1 — Checkout del código
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # 2 — Autenticación AWS con OIDC (sin llaves estáticas)
+      - name: Configure AWS credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          role-session-name: GitHubActions-${{ github.run_id }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      # 3 — Login al ECR
+      - name: Login to Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      # 4 — Determinar tag semántico
+      #      Si el commit tiene un tag vX.Y.Z lo usa; si no, usa el SHA corto
+      - name: Determine image tag
+        id: tag
+        run: |
+          if [[ "${{ github.ref_type }}" == "tag" ]]; then
+            echo "IMAGE_TAG=${{ github.ref_name }}" >> $GITHUB_ENV
+          else
+            echo "IMAGE_TAG=v1.0.0-sha-$(echo ${{ github.sha }} | cut -c1-7)" >> $GITHUB_ENV
+          fi
+
+      # 5 — Build y push con cache de capas
+      - name: Build and push API image
+        uses: docker/build-push-action@v5
+        with:
+          context: apps/api
+          file: apps/api/Dockerfile
+          push: true
+          tags: |
+            ${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPO }}:${{ env.IMAGE_TAG }}
+            ${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPO }}:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      # 6 — Configurar kubectl
+      - name: Update kubeconfig
+        run: |
+          aws eks update-kubeconfig \
+            --region ${{ env.AWS_REGION }} \
+            --name ${{ env.CLUSTER_NAME }}
+
+      # 7 — Actualizar la imagen en el Deployment (rollout sin downtime)
+      - name: Rollout new image
+        run: |
+          FULL_IMAGE="${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPO }}:${{ env.IMAGE_TAG }}"
+
+          kubectl set image deployment/api \
+            api="${FULL_IMAGE}" \
+            -n andes-prod
+
+          kubectl rollout status deployment/api \
+            -n andes-prod \
+            --timeout=120s
+
+      # 8 — Verificar que los pods están listos
+      - name: Verify pods
+        run: |
+          kubectl get pods -n andes-prod -l app=api
+          echo "Deployment completado con imagen: ${{ env.IMAGE_TAG }}"
+
+      # 9 — Notificación (opcional: slack/teams webhook)
+      # - name: Notify Slack
+      #   if: always()
+      #   uses: slackapi/slack-github-action@v1
+      #   with:
+      #     payload: '{"text":"API ${{ env.IMAGE_TAG }} desplegada en andes-prod: ${{ job.status }}"}'
+      #   env:
+      #     SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
