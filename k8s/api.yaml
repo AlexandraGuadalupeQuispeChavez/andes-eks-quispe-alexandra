@@ -3,7 +3,7 @@
 # Namespace: andes-prod
 # Estrategia: RollingUpdate (maxUnavailable: 0, maxSurge: 1)
 # =============================================================
-# IMPORTANTE: Reemplazar <ACCOUNT_ID> con tu ID de cuenta AWS
+# IMPORTANTE: Reemplazar 767397927441 con tu ID de cuenta AWS
 # y <REGION> con us-east-1 antes de aplicar.
 # Ejemplo de image: 123456789012.dkr.ecr.us-east-1.amazonaws.com/andes-market/api:v1.0.0
 
@@ -53,14 +53,10 @@ spec:
         project: AP7
         alumno: quispe-alexandra
     spec:
-      securityContext:
-        runAsNonRoot: true
-        runAsUser: 1000
-        fsGroup: 1000
       containers:
         - name: api
           # Reemplazar con la URL real de ECR:
-          image: <ACCOUNT_ID>.dkr.ecr.us-east-1.amazonaws.com/andes-market/api:v1.0.0
+          image: 767397927441.dkr.ecr.us-east-1.amazonaws.com/andes-market/api:v1.0.0
           imagePullPolicy: Always
           ports:
             - containerPort: 3000

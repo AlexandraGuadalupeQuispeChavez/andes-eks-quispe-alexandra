@@ -1,7 +1,7 @@
 # =============================================================
 # Frontend — Deployment + ClusterIP Service
 # Namespace: andes-prod
-# IMPORTANTE: Reemplazar <ACCOUNT_ID> antes de aplicar.
+# IMPORTANTE: Reemplazar 767397927441 antes de aplicar.
 # =============================================================
 
 ---
@@ -50,14 +50,10 @@ spec:
         project: AP7
         alumno: quispe-alexandra
     spec:
-      securityContext:
-        runAsNonRoot: true
-        runAsUser: 101        # usuario nginx en nginx:alpine
-        fsGroup: 101
       containers:
         - name: frontend
           # Reemplazar con la URL real de ECR:
-          image: <ACCOUNT_ID>.dkr.ecr.us-east-1.amazonaws.com/andes-market/frontend:v1.0.0
+          image: 767397927441.dkr.ecr.us-east-1.amazonaws.com/andes-market/frontend:v1.0.0
           imagePullPolicy: Always
           ports:
             - containerPort: 8080

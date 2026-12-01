@@ -46,10 +46,6 @@ spec:
         project: AP7
         alumno: quispe-alexandra
     spec:
-      securityContext:
-        runAsNonRoot: true
-        runAsUser: 999       # usuario postgres en la imagen oficial
-        fsGroup: 999
       containers:
         - name: postgres
           image: postgres:16-alpine
@@ -82,14 +78,14 @@ spec:
               memory: "512Mi"
           livenessProbe:
             exec:
-              command: ["pg_isready", "-U", "$(POSTGRES_USER)", "-d", "$(POSTGRES_DB)"]
+              command: ["pg_isready", "-U", "andesuser", "-d", "andesdb"]
             initialDelaySeconds: 30
             periodSeconds: 15
             timeoutSeconds: 5
             failureThreshold: 3
           readinessProbe:
             exec:
-              command: ["pg_isready", "-U", "$(POSTGRES_USER)", "-d", "$(POSTGRES_DB)"]
+              command: ["pg_isready", "-U", "andesuser", "-d", "andesdb"]
             initialDelaySeconds: 10
             periodSeconds: 10
             timeoutSeconds: 5
