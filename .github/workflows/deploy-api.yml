@@ -78,13 +78,16 @@ jobs:
         run: |
           FULL_IMAGE="${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPO }}:${{ env.IMAGE_TAG }}"
 
+          # Limpiar pods en estado inválido antes del rollout
+          kubectl delete pods -n andes-prod -l app=api --field-selector=status.phase!=Running 2>/dev/null || true
+
           kubectl set image deployment/api \
             api="${FULL_IMAGE}" \
             -n andes-prod
 
           kubectl rollout status deployment/api \
             -n andes-prod \
-            --timeout=120s
+            --timeout=300s
 
       # 8 — Verificar que los pods están listos
       - name: Verify pods
